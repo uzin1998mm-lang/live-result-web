@@ -23,6 +23,7 @@ def get_public_state(data):
     now = datetime.now(MM_TZ)
     sec = now.hour * 3600 + now.minute * 60 + now.second
     lock_secs = [h * 3600 - 10 for h in]
+
     pub_vals = []
     rolling_idx = -1
     for i in range(6):
