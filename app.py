@@ -2,7 +2,7 @@ import os, json, time, urllib.parse
 from datetime import datetime, timezone, timedelta
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
-ADMIN_PASS = "123456"
+ADMIN_PASS = "548513"
 DATA_FILE = "burme_2d_v5.json"
 TIMES = ("11:00 AM", "1:00 PM", "3:00 PM", "5:00 PM", "7:00 PM", "9:00 PM")
 MM_TZ = timezone(timedelta(hours=6, minutes=30))
