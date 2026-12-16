@@ -2,7 +2,7 @@ import os, json, time, urllib.parse
 from datetime import datetime, timezone, timedelta
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
-ADMIN_PASS = "548513"
+ADMIN_PASS = "123456"
 DATA_FILE = "burme_2d_v5.json"
 TIMES = ("11:00 AM", "1:00 PM", "3:00 PM", "5:00 PM", "7:00 PM", "9:00 PM")
 MM_TZ = timezone(timedelta(hours=6, minutes=30))
@@ -63,12 +63,12 @@ class WebHandler(BaseHTTPRequestHandler):
             pub = get_public_state(data)
             rows = [{"date": pub["date"], "vals": pub["vals"]}] + data["history"]
             tr = "".join([f"<tr><td style='color:#facc15'>{r['date']}</td>" + "".join([f"<td>{x or '-'}</td>" for x in r["vals"]]) + "</tr>" for r in rows])
-            self.html(f"<html><head><title>History</title>{CSS}</head><body oncontextmenu='return false' onselectstart='return false' ondragstart='return false'><div class='wrap'><div class='top'><div class='brand'>{FLAG}<h1>BURME LIVE 2D</h1></div><a href='/' class='btn-h'>⬅️ Back</a></div><div class='card'><h3 style='margin:0 0 8px;color:#facc15;text-align:center'>📅 ဂဏန်းမှတ်တမ်း</h3><table><tr><th>Date</th><th>11A</th><th>1P</th><th>3P</th><th>5P</th><th>7P</th><th>9P</th></tr>{tr}</table></div></div></body></html>"); return
+            self.html(f"<html><head><title>History</title>{CSS}</head><body oncontextmenu='return false' onselectstart='return false' ondragstart='return false'><div class='wrap'><div class='top'><div class='brand'>{FLAG}<h1>BURME LIVE 2D</h1></div><a href='/' class='btn-h'> Back</a></div><div class='card'><h3 style='margin:0 0 8px;color:#facc15;text-align:center'>📅 ဂဏန်းမှတ်တမ်း</h3><table><tr><th>Date</th><th>11A</th><th>1P</th><th>3P</th><th>5P</th><th>7P</th><th>9P</th></tr>{tr}</table></div></div></body></html>"); return
         if u.path == "/admin":
             pw = q.get("pw", [""])[0]
             if pw != ADMIN_PASS:
                 self.html(f"<html><head>{CSS}</head><body><div class='wrap'><div class='card'><h2 style='text-align:center;color:#facc15'>🔒 ADMIN LOGIN</h2><form action='/admin'><input type='password' name='pw' placeholder='Password'><button>ဝင်မည်</button></form></div></div></body></html>"); return
-            msg = "<div class='toast'>✅ ကြိုတင်သိမ်းဆည်းပြီးပါပြီ!</div>" if q.get("ok") else ""
+            msg = "<div id='tst' class='toast'>✅ ကြိုတင်သိမ်းဆည်းပြီးပါပြီ!</div><script>setTimeout(()=>{let t=document.getElementById('tst');if(t)t.style.display='none';history.replaceState(null,'','/admin?pw="+pw+"');},1000);</script>" if q.get("ok") else ""
             inp = "".join([f"<div style='width:48%;display:inline-block;margin:1%'><label style='font-size:12px;color:#facc15'>{TIMES[i]}</label><input name='v{i}' value='{data['vals'][i]}' placeholder='ကြိုထည့်နိုင်သည်'></div>" for i in range(6)])
             self.html(f"<html><head>{CSS}</head><body><div class='wrap'><div class='card'><div class='brand' style='justify-content:center;margin-bottom:10px'>{FLAG}<h1>ADMIN CONTROL</h1></div>{msg}<p style='text-align:center;color:#fde047;margin:0 0 10px;font-weight:bold'> {data['date']} (Auto History)</p><form action='/save'><input type='hidden' name='pw' value='{pw}'><div style='width:48%;display:inline-block;margin:1%'><label style='font-size:12px;color:#facc15'>SET</label><input name='set_v' value='{data['set_v']}'></div><div style='width:48%;display:inline-block;margin:1%'><label style='font-size:12px;color:#facc15'>Value</label><input name='val_v' value='{data['val_v']}'></div><div>{inp}</div><button>✅ ကြိုတင်သိမ်းဆည်းမည်</button></form><p style='text-align:center;margin-top:14px'><a href='/' style='color:#facc15;text-decoration:none;font-weight:bold'>👁️ Public စာမျက်နှာကြည့်ရန်</a></p></div></div></body></html>"); return
 
@@ -78,5 +78,3 @@ class WebHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), WebHandler).serve_forever()
-
-
