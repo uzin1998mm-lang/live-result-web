@@ -22,8 +22,7 @@ def save_data(d):
 def get_public_state(data):
     now = datetime.now(MM_TZ)
     sec = now.hour * 3600 + now.minute * 60 + now.second
-    lock_secs = [h * 3600 - 10 for h in]
-
+    lock_secs = (39590, 46790, 53990, 61190, 68390, 75590)
     pub_vals = []
     rolling_idx = -1
     for i in range(6):
