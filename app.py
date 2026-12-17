@@ -55,9 +55,9 @@ class WebHandler(BaseHTTPRequestHandler):
     def redir(self, u): self.send_response(302); self.send_header("Location", u); self.end_headers()
 
     def do_GET(self):
-        u, data = urllib.parse.urlparse(self.path),
-        load_data()
-        q = urllib.parse.parse_qs(u.query)
+      u, data = urllib.parse.urlparse(self.path),
+      load_data()
+      q = urllib.parse.parse_qs(u.query)
     
       if u.path == "/icon.svg":
          self.send_response(200); self.send_header("Content-type", "image/svg+xml"); self.end_headers(); self.wfile.write(b"""<svg www.w3.org/2000/svg viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='#0c0a09'/><rect x='20' y='20' width='472' height='472' rx='95' fill='none' stroke='#facc15' stroke-width='18'/><circle cx='256' cy='165' r='85' fill='#FECB00'/><path d='M171 165a85 85 0 0 0 170 0z' fill='#EA2839'/><rect x='171' y='138' width='170' height='54' fill='#34B233'/><polygon points='256,105 270,148 315,148 279,174 292,217 256,191 220,217 233,174 197,148 242,148' fill='#FFF'/><text x='256' y='385' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='145' fill='#facc15'>2D</text></svg>"""); return
