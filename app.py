@@ -51,8 +51,10 @@ class WebHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         u, data = urllib.parse.urlparse(self.path), load_data()
         q = urllib.parse.parse_qs(u.query)
-        if u.path == "/IMG-3b659337bcd9a74a6d5530954b99baee-V.jpg" and os.path.exists("bg.jpg"):
-            self.send_response(200); self.send_header("Content-type", "image/jpeg"); self.end_headers(); self.wfile.write(open("bg.jpg", "rb").read()); return
+
+        if u.path == "/bg.jpg":
+            imgs = [f for f in os.listdir(".") if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+            if imgs: self.send_response(200); self.send_header("Content-type", "image/jpeg"); self.end_headers(); self.wfile.write(open(imgs[0], "rb").read()); return
 
         if u.path == "/api":
             self.send_response(200); self.send_header("Content-type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_public_state(data)).encode()); return
