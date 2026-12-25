@@ -5,7 +5,8 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 ADMIN_PASS = "548513"
 APP_NAME = "UAE 2D"
 DATA_FILE = "burme_2d_v5.json"
-TIMES = ("11:00 AM", "1:00 PM", "3:00 PM", "5:00 PM", "7:00 PM", "9:00 PM")
+TIMES = ("9:30 AM", "11:30 AM", "1:30 PM", "3:30 PM", "5:30 PM", "7:30 PM")
+
 MM_TZ = timezone(timedelta(hours=6, minutes=30))
 
 def today_str(): return datetime.now(MM_TZ).strftime("%Y/%m/%d")
@@ -30,7 +31,8 @@ def get_public_state(data):
     if is_monday():
         return {"date": data["date"], "vals": ["Close Day"]*6, "rolling_idx": -1, "set_v": "Close Day", "val_v": "Close Day", "closed": True}
     now = datetime.now(MM_TZ); sec = now.hour * 3600 + now.minute * 60 + now.second
-    lock_secs = (39590, 46790, 53990, 61190, 68390, 75590)
+    lock_secs = (34190, 41390, 48590, 55790, 62990, 70190)
+
     pub_vals, rolling_idx = [], -1
     for i in range(6):
         if sec >= lock_secs[i] and data["vals"][i]: pub_vals.append(data["vals"][i])
