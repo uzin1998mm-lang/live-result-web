@@ -1,24 +1,37 @@
-import os, json, time, urllib.parse
+import os, json, time, base64, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 ADMIN_PASS = "548513"
 APP_NAME = "UAE 2D"
 DATA_FILE = "burme_2d_v5.json"
+GH_TOKEN = os.environ.get("GH_TOKEN", "")
+GH_REPO = "uzin1998mm-lang/live-result-web"
 TIMES = ("9:30 AM", "11:30 AM", "1:30 PM", "3:30 PM", "5:30 PM", "7:30 PM")
-
 MM_TZ = timezone(timedelta(hours=6, minutes=30))
 
 def today_str(): return datetime.now(MM_TZ).strftime("%Y/%m/%d")
 def is_monday(): return datetime.now(MM_TZ).weekday() == 4
 
+def gh_req(fn, method="GET", body=None):
+    if not GH_TOKEN: return None
+    req = urllib.request.Request(f"https://github.com{GH_REPO}/contents/{fn}", data=json.dumps(body).encode() if body else None, headers={"Authorization": f"token {GH_TOKEN}", "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json"}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r: return json.loads(r.read().decode())
+    except Exception: return None
+
 def load_data():
     td = today_str()
     if not os.path.exists(DATA_FILE):
-        d = {"date": td, "vals": ["", "", "", "", "", ""], "set_v": "12,380.30", "val_v": "272,370.67", "history": []}
-        save_data(d); return d
-    with open(DATA_FILE, "r") as f: d = json.load(f)
-    d.setdefault("history", []); d.setdefault("set_v", "12,380.30"); d.setdefault("val_v", "272,370.67")
+        if res := gh_req(DATA_FILE):
+            d = json.loads(base64.b64decode(res["content"]).decode())
+            with open(DATA_FILE, "w") as f: json.dump(d, f)
+        else:
+            d = {"date": td, "vals": ["", "", "", "", "", ""], "set_v": "1147.47", "val_v": "13864.86", "history": []}
+            save_data(d); return d
+    else:
+        with open(DATA_FILE, "r") as f: d = json.load(f)
+    d.setdefault("history", []); d.setdefault("set_v", "1147.47"); d.setdefault("val_v", "13864.86")
     if d.get("date") != td:
         if any(d.get("vals", [])): d["history"] = ([{"date": d["date"], "vals": d["vals"]}] + d["history"])[:60]
         d["date"], d["vals"] = td, ["", "", "", "", "", ""]; save_data(d)
@@ -26,6 +39,12 @@ def load_data():
 
 def save_data(d):
     with open(DATA_FILE, "w") as f: json.dump(d, f)
+    if GH_TOKEN:
+        res = gh_req(DATA_FILE)
+        body = {"message": "save data", "content": base64.b64encode(json.dumps(d).encode()).decode()}
+        if res and "sha" in res: body["sha"] = res["sha"]
+        gh_req(DATA_FILE, "PUT", body)
+
 
 def get_public_state(data):
     if is_monday():
