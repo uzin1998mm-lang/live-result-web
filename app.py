@@ -16,6 +16,7 @@ def is_monday(): return datetime.now(MM_TZ).weekday() == 4
 def gh_req(fn, method="GET", body=None):
     if not GH_TOKEN: return None
     req = urllib.request.Request(f"https://github.com{GH_REPO}/contents/{fn}", data=json.dumps(body).encode() if body else None, headers={"Authorization": f"token {GH_TOKEN}", "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json"}, method=method)
+
     try:
         with urllib.request.urlopen(req, timeout=10) as r: return json.loads(r.read().decode())
     except Exception: return None
