@@ -23,15 +23,15 @@ def gh_req(fn, method="GET", body=None):
 
 def load_data():
     td = today_str()
-    if not os.path.exists(DATA_FILE):
-        if res := gh_req(DATA_FILE):
-            d = json.loads(base64.b64decode(res["content"]).decode())
-            with open(DATA_FILE, "w") as f: json.dump(d, f)
-        else:
-            d = {"date": td, "vals": ["", "", "", "", "", ""], "set_v": "1147.47", "val_v": "13864.86", "history": []}
-            save_data(d); return d
-    else:
+    if res := gh_req(DATA_FILE):
+        d = json.loads(base64.b64decode(res["content"]).decode())
+        with open(DATA_FILE, "w") as f: json.dump(d, f)
+    elif os.path.exists(DATA_FILE):
         with open(DATA_FILE, "r") as f: d = json.load(f)
+    else:
+        d = {"date": td, "vals": ["", "", "", "", "", ""], "set_v": "1147.47", "val_v": "13864.86", "history": []}
+        save_data(d); return d
+
     d.setdefault("history", []); d.setdefault("set_v", "1147.47"); d.setdefault("val_v", "13864.86")
     if d.get("date") != td:
         if any(d.get("vals", [])): d["history"] = ([{"date": d["date"], "vals": d["vals"]}] + d["history"])[:60]
@@ -85,6 +85,7 @@ class WebHandler(BaseHTTPRequestHandler):
             data["val_v"] = q.get("val_v", [""])[0].strip() or data["val_v"]
             data["vals"] = [q.get(f"v{i}", [""])[0].strip() for i in range(6)]
             save_data(data); self.redir(f"/admin?pw={ADMIN_PASS}&ok=1"); return
+
         if u.path == "/history":
             pub = get_public_state(data)
             rows = ([] if pub.get("closed") else [{"date": pub["date"], "vals": pub["vals"]}]) + data["history"]
