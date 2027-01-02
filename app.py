@@ -90,7 +90,7 @@ class WebHandler(BaseHTTPRequestHandler):
             pub = get_public_state(data)
             rows = ([] if pub.get("closed") else [{"date": pub["date"], "vals": pub["vals"]}]) + data["history"]
             tr = "".join([f"<tr><td style='color:#4ade80'>{r['date']}</td>" + "".join([f"<td>{x or '-'}</td>" for x in r["vals"]]) + "</tr>" for r in rows])
-            self.html(f"<html><head><title>History - {APP_NAME}</title>{CSS}</head><body class='scroll-ok' oncontextmenu='return false'><div class='wrap'><div class='top'><div class='brand'>{FLAG}<h1>{APP_NAME}</h1></div><a href='/' class='btn-h'>⬅️ Back</a></div><div class='card'><h3 style='margin:0 0 8px;color:#4ade80;text-align:center'>📅 ဂဏန်းမှတ်တမ်း</h3><table><tr><th>Date</th><th>11A</th><th>1P</th><th>3P</th><th>5P</th><th>7P</th><th>9P</th></tr>{tr}</table></div></div></body></html>"); return
+            self.html(f"<html><head><title>History - {APP_NAME}</title>{CSS}</head><body class='scroll-ok' oncontextmenu='return false'><div class='wrap'><div class='top'><div class='brand'>{FLAG}<h1>{APP_NAME}</h1></div><a href='/' class='btn-h'>⬅️ Back</a></div><div class='card'><h3 style='margin:0 0 8px;color:#4ade80;text-align:center'>📅 ဂဏန်းမှတ်တမ်း</h3><table><tr><th>Date</th><th>9:30</th><th>11:30</th><th>1:30</th><th>3:30</th><th>5:30</th><th>7:30</th></tr>{tr}</table></div></div></body></html>"); return
         if u.path == "/admin":
             pw = q.get("pw", [""])[0]
             if pw != ADMIN_PASS:
